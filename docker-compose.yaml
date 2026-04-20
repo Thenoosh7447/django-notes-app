@@ -1,0 +1,50 @@
+services:
+  nginx:
+    container_name: nginx_con
+    build: ./nginx
+    image: notes-nginx
+    ports:
+      - "80:80"
+    networks:
+      - notes-bridge
+    depends_on:
+      - notes
+
+  notes:
+    container_name: notes_con
+    build: 
+      context: .
+    image: notes-app  
+    ports:
+      - "8000:8000"
+    networks:
+      - notes-bridge
+    env_file:
+      - .env
+    depends_on:
+       mysql:
+         condition: service_healthy
+
+  mysql:
+    container_name: mysql_con
+    image: mysql:latest
+    env_file:
+      - .env
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - notes-bridge
+    healthcheck:
+      test: ["CMD", "mysqlclient", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+
+
+volumes:
+  mysql-data:
+
+
+networks:
+  notes-bridge:        
+        
